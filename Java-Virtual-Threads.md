@@ -7,11 +7,28 @@ En el mundo de la programación concurrente, la conmutación de contexto desempe
 
 ## 2. Conceptos fundamentales
 
-### 2.1 Carrier threads vs Virtual threads
+### 2.1 Carrier threads vs Virtual threads %NT%
 
-### 2.2 Bloqueo y escalabilidad
+En el nuevo modelo de Loom aparecen tres terminos relacionados. El **hilo de plataforma** (o carrier thread cuando lleva un hilo virtual) es el hilo nativo del SO que ejecuta código Java. El hilo virtual es una abstracción ligera gestionada por la JVM. La JVM programa los hilos virtuales (montándolos sobre hilos de plataforma), mientras que el SO programa los hilos de plataforma el llamado _carrier_ para ejecutar su código. Si el hilo virtual bloquea (por ejemplo en una lectura de red), se desmonta y libera su hilo portador, permitiendo reutilizarlo para otros hilos virtuales. En otras palabras, **no hay tres hilos distintos**: sólo hay hilos del SO (plataforma), y éstos se convierten temporalmente en portadores de los hilos virtuales. Por ello, un hilo portador es simplemente un hilo de plataforma con el rol de ejecutar un hilo virtual.
 
-### 2.3 Cambios y extensiones introducidas en Java
+Los tres terminos se definen como: 
+
+- **Hilo de plataforma** : el contenedor de Java para un hilo del sistema operativo (SO) que está programado por el programador de hilos del SO.
+
+- **Hilo virtual** : una abstracción liviana de una tarea que se puede vincular (llamado "montaje" en Java 21) a un hilo de la plataforma y es programada por el programador de hilos virtuales de Java.
+
+- **Hilo portador** : El hilo de la plataforma en el que se monta un hilo virtual.
+
+Un hilo virtual no puede montarse en diferentes hilos portadores durante su ciclo de vida, excepto en ciertos casos en los que esta fijado y debe montarse en el mismo hilo portador cuando una operación de bloqueo desbloquea. El hilo portador subyacente también se bloquea durante la fijación. 
+
+### 2.2 Bloqueo y escalabilidad %NT%
+
+Un beneficio al usar los hilos virtuales radica en la relacion del bloqueo y de la escabilidad. Tradicionalmenete, un hilo de plataforma bloqueado desperdicia un recurso limitado del sistema. En cambio, si un hilo virtual bloquea por I/O, automáticamente libera el hilo portador para que ejecute otro trabajo. Esto elimina el cuello de botella clásico: de miles o millones de tareas I/O intensivas, pueden coexistir sin agotar los hilos del SO. Los hilos virtuales no son más rápidos que los hilos normales, pero permiten un rendimiento o throughput mucho mayor cuando hay muchas tareas concurrentes, no mejoran la velocidad de una sola tarea, pero sí permiten hacer muchas más al mismo tiempo, sin saturar el sistema. En aplicaciones donde la mayor parte del tiempo las tareas esperan I/O (como servidores web, llamadas a BD, etc.), los hilos virtuales brindan escalabilidad casi infinita mientras liberen hilos nativos cuando bloquean.
+
+### 2.3 Cambios y extensiones introducidas en Java %NT%
+
+Java incorpora 
+nuevas APIs para aprovechar hilos virtuales. Por ejemplo, la clase `Thread` ofrece un constructor especializado: `Thread.ofVirtual().start(...)` crea e inicia un hilo virtual de inmediato.
 
 ### 2.4 Concurrencia estructurada (Structured Concurrency)
 
