@@ -28,13 +28,25 @@ Un beneficio al usar los hilos virtuales radica en la relacion del bloqueo y de 
 ### 2.3 Cambios y extensiones introducidas en Java %NT%
 
 Java incorpora 
-nuevas APIs para aprovechar hilos virtuales. Por ejemplo, la clase `Thread` ofrece un constructor especializado: `Thread.ofVirtual().start(...)` crea e inicia un hilo virtual de inmediato.
+nuevas APIs para aprovechar hilos virtuales. Por ejemplo, la clase `Thread` ofrece un constructor especializado: `Thread.ofVirtual().start(...)` crea e inicia un hilo virtual de inmediato. Igualmente, `Executors.newVirtualThreadPerTaskExecutor()` devuelve un `ExecutorService` que lanza un hilo virtual por cada tarea enviada.
 
 ### 2.4 Concurrencia estructurada (Structured Concurrency)
 
 ## 3. Ventajas y desventajas de los hilos virtuales
 
 ## 4. Escenarios ideales de uso
+
+Los hilos virtuales brillan en aplicaciones de alto rendimiento con muchas tareas concurrentes bloqueantes. Ejemplos típicos incluyen:
+
+- **Servidores web/microservicios** donde cada petición abre conexiones I/O (bases de datos, servicios externos, archivos). Con hilos virtuales puede asignarse un hilo por solicitud sin miedo a agotar recursos.
+
+- **Procesamiento de redes o APIs REST** que lanzan múltiples llamadas HTTP o consultas a otros servicios. Cada llamada bloqueante libera el hilo OS, permitiendo un paralelismo masivo.
+
+- **Tareas batch o pipelines** donde se procesan muchas URLs, archivos o datos simultáneamente (p.ej. scraping de páginas, lectura de ficheros en paralelo). Nuestro ejemplo práctico de visitar 203 URLs para contar enlaces internos es justo un caso I/O-bound ideal.
+
+- **Frameworks GUI o móviles** donde no se quiere congelar el hilo principal, pero tampoco recurrir a programación explícitamente asíncrona. Un hilo virtual puede encargarse de tareas de fondo sin más complicaciones.
+
+En general, cualquier tarea que pase gran parte del tiempo esperando (I/O, sleep, locks de alta contención) puede aprovechar hilos virtuales para aumentar la concurrencia sin reescribir el código. En cambio, no convienen para cálculos prolongados puros (al sortear en CPU, sería mejor usar hilos de plataforma fijos o stream paralelos tradicionales).
 
 ## 5. Comparación con otros lenguajes y paradigmas concurrentes
 
