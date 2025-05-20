@@ -32,7 +32,13 @@ nuevas APIs para aprovechar hilos virtuales. Por ejemplo, la clase `Thread` ofre
 
 ### 2.4 Concurrencia estructurada (Structured Concurrency)
 
+La concurrencia estructurada es otro concepto introducido con Loom (JEP 453). La idea es tratar un conjunto de tareas concurrentes relacionadas como una unidad lógica, lo que simplifica el manejo de errores y cancelaciones. En Java 21 aparece la clase `StructuredTaskScope` (en `java.util.concurrent`) que permite lanzar y coordinar un grupo de subtareas en hilos (virtuales) de forma anidada. Por ejemplo, se crea un scope, se forkean varias tareas (cada una en su hilo individual, típicamente virtual), y luego se une (join) en bloque para esperar todas o al primero exitoso. Esto garantiza que las subtareas terminen antes de continuar, y permite cancelar todas juntas en caso de error. En definitiva, la concurrencia estructurada proporciona primitivas de mayor nivel para orquestar paralelismo de forma segura.
+
 ## 3. Ventajas y desventajas de los hilos virtuales
+
+- **Ventajas principales**: Los hilos virtuales permiten escribir código concurrente sin reescribirlo en estilo asíncrono. El modelo “un hilo por petición” vuelve factible sin penalización de recursos, lo que simplifica el desarrollo. Son muy ligeros de asignar: un JVM puede alojar millones de ellos. Reducen el footprint de memoria respecto a miles de hilos del SO, y eliminan en gran medida la necesidad de librerías basadas en callbacks o reactivo. Como señala la Spring Blog, las razones para programar de forma asíncrona “desaparecen” si asumimos que el código corre en hilos virtuales, ya que se puede seguir usando I/O bloqueante sin bloquear hilos de OS. En resumen, los hilos virtuales aumentan la escalabilidad en tareas I/O-bound, reducen la complejidad (evitando “infierno de callbacks”) y se integran con el modelo de hilos existente. 
+
+- **Desventajas y limitaciones**: Pese a sus ventajas, los hilos virtuales no son una panacea.** No están pensados para trabajo intensivo de CPU**. Dado que muchos hilos virtuales comparten unos pocos hilos OS, las tareas CPU-bound pueden sufrir al competir entre sí. De hecho, el modelo actual es cooperativo: un hilo virtual no cede el CPU hasta que ejecuta una operación bloqueante. Esto significa que un bucle intenso sin bloqueos podría acaparar el hilo portador indefinidamente y bloquear otros hilos virtuales. Además, existen casos de hilos “fijados” (pinned): por ejemplo, si un hilo virtual está dentro de un bloque `synchronized` o ejecuta código nativo, el hilo portador quedará bloqueado hasta terminar esa operación. También hay retos prácticos: algunas librerías o APIs antiguas pueden no estar optimizadas para virtual threads (por ejemplo, no liberar correctamente el hilo portador en ciertos bloqueos), lo que puede causar incompatibilidades. En resumen, hay que evitar abusar: si todas las tareas son computacionales y no hacen I/O, se alcanzarán los límites de los hilos OS y no habrá ganancia.
 
 ## 4. Escenarios ideales de uso
 
@@ -50,4 +56,24 @@ En general, cualquier tarea que pase gran parte del tiempo esperando (I/O, sleep
 
 ## 5. Comparación con otros lenguajes y paradigmas concurrentes
 
+El concepto de hilos ligeros tiene precedentes en otros lenguajes:
+
+- **Go (Golang)** usa **goroutines**, que son también hilos de usuarios muy ligeros multiplexados en hilos SO. Ambos modelos comparten la idea de cientos o miles de corutinas ejecutándose. Sin embargo, un detalle clave es que Go implementa programación desprendida (preemptive): el runtime de Go puede interrumpir arbitrariamente una goroutine para programar otra. En Java Loom, el scheduling de hilos virtuales es cooperativo: un hilo virtual sólo cede el hilo portador cuando hace una operación bloqueante. Esto implica que un bucle sin bloqueos puede acaparar CPU indefinidamente en Java (en Go se solventa con preempción, incorporada desde Go 1.14). Aun así, conceptualmente ambos permiten simplificar concurrencia I/O-bound: como dice un autor, “Los hilos virtuales suenan muy parecido a las goroutines”, salvo ese detalle de scheduling.
+
+- **Kotlin** ofrece **corutinas**, que son un mecanismo de suspensión/continuación más parecido a un marco de ejecución (requieren escribir `suspend` y usar `CoroutineScope`). Las corutinas de Kotlin brindan concurrencia estructurada y cancelaciones integradas y pueden adaptarse a múltiples entornos (JVM, Android, JavaScript, Native). Un análisis de la comunidad sugiere que corutinas están indicadas para sistemas altamente concurrentes y basados en eventos, donde se manejen patrones asincrónicos de forma nativa; mientras que los hilos virtuales permiten modernizar código Java clásico fácilmente (por ejemplo, “un hilo por solicitud” en servidores) sin cambiar a un modelo puramente reactivo. En otras palabras, las corutinas son un nivel de abstracción por encima de hilos, útiles especialmente en ecosistemas multiplataforma de Kotlin, mientras que los hilos virtuales son una evolución más directa del modelo de hilos de Java.
+
+- Rust (y también C++) no tienen exactamente “hilos virtuales” en su librería estándar, pero suelen usar el paradigma async/await con tareas (“futuros”) que se ejecutan en un runtime (como Tokio). Es similar en propósito (multiplexar muchas tareas ligeras en pocos hilos), pero la diferencia es que en Rust esas tareas deben ser explícitamente asíncronas y devolverse en puntos de suspensión. No hay un equivalente transparente a un hilo por petición: el programador debe marcar funciones como `async` y usar `.await`. En cambio, Java Virtual Threads permiten seguir programando de forma imperativa sin cambiar a un estilo async.
+
+En resumen, **Go, Kotlin y otros** proporcionan mecanismos parecidos para simplificar la concurrencia, cada uno con sus matices. Java Virtual Threads trae al ecosistema Java una solución nativa inspirada en goroutines/fibers: más fácil de integrar en código existente que migrar a corutinas o callbacks.
+
 ## 6. Opinión personal sobre su evolución futura
+
+Los hilos virtuales representan un cambio de paradigma muy prometedor en el desarrollo concurrente en Java. Personalmente, considero que llegarán a ser la forma por defecto de manejar concurrencia I/O-bound en los próximos años. Problemas clásicos (como tener que usar modelos reactivos complejos para no agotar hilos) quedarán relegados en muchos escenarios. Probablemente veremos que frameworks servidores (servlets, RSocket, gRPC, etc.) adopten internamente hilos virtuales, simplificando la vida al programador. La concurrencia estructurada añadirá mayor robustez (p.ej. cancelar grupos de tareas fácilmente), lo cual dará pie a API de alto nivel más seguras. 
+
+Sin embargo, es previsible que la adopción inicial sea gradual, pues el ecosistema Java es tradicionalmente conservador. Algunas bibliotecas y marcos deberán actualizarse para estar “virtual thread friendly” (p.ej. evitar bloqueos no detectados). Aun así, la mayoría de las tendencias señalan que los desarrolladores valorarán mucho la sencillez de usar un hilo por conexión en lugar de revertir toda la lógica a un estilo reactivo. En el largo plazo, estimo que el modelo Thread-per-Task con Loom podría volver mainstream en servidores Java, cambiando la forma de enseñar y escribir aplicaciones concurrentes. 
+
+En resumen, el impacto futuro promete ser grande: hilos virtuales harán el desarrollo concurrente más directo en Java y permitirán aprovechar mejor el hardware (múltiples núcleos) sin sacrificios de legibilidad. Eso sí, siempre habrá que tener en cuenta las buenas prácticas (no abusar en tareas CPU-bound, manejar el flujo cooperativo, etc.) para evitar problemas de rendimiento.
+
+## 7. Implementaciones en Java con hilos virtuales
+
+## 8. Conclusión
