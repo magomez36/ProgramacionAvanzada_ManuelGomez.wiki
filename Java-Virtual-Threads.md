@@ -76,4 +76,8 @@ En resumen, el impacto futuro promete ser grande: hilos virtuales harán el desa
 
 ## 7. Implementaciones en Java con hilos virtuales
 
+A continuacion se plantea un problema, donde es posible ser resuelto por hilos virtuales:
+
+- Dado un listado de URLs (links a páginas Web), se necesita visitar cada una de ellas para encontrar y contar cuantas otras URLs internas tiene la página Web, para finalmente almacenar en un nuevo archivo los resultados obtenidos. En el nuevo archivo se necesita almacenar al URL y la cantidad de URLs internas que esta tiene.
+
 ## 8. Conclusión
