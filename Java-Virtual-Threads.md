@@ -1,6 +1,4 @@
-<img src="https://inside.java/images/Loom.png" width="500"/>
-
-![](https://inside.java/images/Loom.png)
+<img src="https://inside.java/images/Loom.png" width="600"/>
 
 > Imagen tomada de: "Networking and I/O with Virtual Threads", Inside.java, 2021.  
 Fuente: https://inside.java/2021/05/10/networking-io-with-virtual-threads/
@@ -20,8 +18,6 @@ Los carrier threads (o "**hilos portadores**"), nos referimos a los hilos tradic
 
 <img src="https://media.licdn.com/dms/image/v2/D4D12AQGrXvmVuiCY6w/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1731348336834?e=2147483647&v=beta&t=SLCJ9IdUDcSNyuEuBeMdxfnqu4xKhgEbt8MXMQCVNCg" width="800"/>
  
-![](https://media.licdn.com/dms/image/v2/D4D12AQGrXvmVuiCY6w/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1731348336834?e=2147483647&v=beta&t=SLCJ9IdUDcSNyuEuBeMdxfnqu4xKhgEbt8MXMQCVNCg)
-
 Los existen tres terminos y se definen como: 
 
 - **Hilo de plataforma** : hilo tradicional (creado y gestionado por el sistema operativo).
