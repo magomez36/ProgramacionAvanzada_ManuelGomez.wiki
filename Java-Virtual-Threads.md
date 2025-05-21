@@ -3,7 +3,6 @@
 > Imagen tomada de: "Networking and I/O with Virtual Threads", Inside.java, 2021.  
 Fuente: https://inside.java/2021/05/10/networking-io-with-virtual-threads/
 
-
 Antes una breve descripción para definir el concepto de un hilo: es una secuencia de instrucciones que pueden ejecutarse independientemente dentro de un programa, lo que permite la multitarea simultánea. Practicamente es una unidad de ejecución, donde se usa cuando se necesita ejecutar más de una tarea a la vez para mejorar el rendimiento y el tiempo de ejecución general en un programa.
 
 ## 1. Descripción general de los hilos virtuales
@@ -18,7 +17,7 @@ Los carrier threads (o "**hilos portadores**"), nos referimos a los hilos tradic
 
 <img src="https://media.licdn.com/dms/image/v2/D4D12AQGrXvmVuiCY6w/article-inline_image-shrink_1000_1488/article-inline_image-shrink_1000_1488/0/1731348336834?e=2147483647&v=beta&t=SLCJ9IdUDcSNyuEuBeMdxfnqu4xKhgEbt8MXMQCVNCg" width="800"/>
  
-Los existen tres terminos y se definen como: 
+Los tres terminos se definen como: 
 
 - **Hilo de plataforma** : hilo tradicional (creado y gestionado por el sistema operativo).
 
@@ -86,8 +85,12 @@ Creo que los hilos virtuales van a cambiar mucho la forma en que hacemos concurr
 
 A continuacion se plantea un problema, donde es posible ser resuelto por hilos virtuales:
 
-- Dado un listado de URLs (links a páginas Web), se necesita visitar cada una de ellas para encontrar y contar cuantas otras URLs internas tiene la página Web, para finalmente almacenar en un nuevo archivo los resultados obtenidos. En el nuevo archivo se necesita almacenar al URL y la cantidad de URLs internas que esta tiene.
+Dado un listado de URLs (links a páginas Web), se necesita visitar cada una de ellas para encontrar y contar cuantas otras URLs internas tiene la página Web, para finalmente almacenar en un nuevo archivo los resultados obtenidos. En el nuevo archivo se necesita almacenar al URL y la cantidad de URLs internas que esta tiene.
+
+- Solucion 1: Implementando librerias internas
+
+- Solucion 2: Inplementando librerias externas
 
 ## 8. Conclusión
 
-En conclusión, los hilos virtuales representan una gran mejora para la programación concurrente en Java. Permiten manejar muchas tareas de forma más eficiente, con menos consumo de recursos y sin complicar el código. Gracias a su integración con el modelo tradicional de hilos, facilitan la migración y el desarrollo de aplicaciones escalables. Aunque no son ideales para tareas intensivas en CPU, su uso en escenarios I/O-bound promete transformar cómo se escriben aplicaciones modernas en Java.
+En conclusión, los hilos virtuales representan una gran mejora para la programación concurrente en Java. Permiten manejar muchas tareas de forma más eficiente, con menos consumo de recursos y sin complicar el código. Gracias a su integración con el modelo tradicional de hilos, facilitan la migración y el desarrollo de aplicaciones escalables. Aunque no son ideales para tareas intensivas en CPU, su uso en escenarios I/O, promete transformar cómo se escriben aplicaciones modernas en Java.
