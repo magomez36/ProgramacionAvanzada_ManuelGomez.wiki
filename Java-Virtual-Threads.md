@@ -87,9 +87,11 @@ A continuacion se plantea un problema, donde es posible ser resuelto por hilos v
 
 Dado un listado de URLs (links a páginas Web), se necesita visitar cada una de ellas para encontrar y contar cuantas otras URLs internas tiene la página Web, para finalmente almacenar en un nuevo archivo los resultados obtenidos. En el nuevo archivo se necesita almacenar al URL y la cantidad de URLs internas que esta tiene.
 
-- Solucion 1: Implementando librerias internas
+#### Desarrollo: 
 
-- Solucion 2: Inplementando librerias externas
+Para resolver este problema solo con las librerías propias de Java, se pensó en una forma de hacer todo sin usar herramientas externas. Se usó `HttpClient` para conectarse a las páginas web y traer el contenido, y luego se usaron expresiones regulares (`Pattern` y `Matcher`) para buscar dentro del HTML los enlaces internos. Para hacer que el programa sea rápido, se usaron hilos virtuales, que permiten procesar muchas URLs al mismo tiempo sin consumir mucha memoria.
+
+[Solución.](https://github.com/magomez36/ProgramacionAvanzada_ManuelGomez/tree/main/Proyects/IntroducingVirtualThreads/src/main/java/URLsCounter)
 
 ## 8. Conclusión
 
