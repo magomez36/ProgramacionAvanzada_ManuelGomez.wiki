@@ -1,3 +1,8 @@
+<img src="https://inside.java/images/Loom.png" width="500"/>
+
+> Imagen tomada de: "Networking and I/O with Virtual Threads", Inside.java, 2021.  
+Fuente: https://inside.java/2021/05/10/networking-io-with-virtual-threads/
+
 
 Antes una breve descripción para definir el concepto de un hilo: es una secuencia de instrucciones que pueden ejecutarse independientemente dentro de un programa, lo que permite la multitarea simultánea. Practicamente es una unidad de ejecución, donde se usa cuando se necesita ejecutar más de una tarea a la vez para mejorar el rendimiento y el tiempo de ejecución general en un programa.
 
